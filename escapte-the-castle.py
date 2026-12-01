@@ -1,5 +1,5 @@
 # Welcome the player
-
+p
 # Get information from the player
 
 # Set starting values
