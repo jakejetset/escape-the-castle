@@ -54,12 +54,12 @@ def dungeon():
         else:
             print("You decide not to investigate anything")
 
-dungeon()
-
 
 # Scene 2: The Corridor
 
 def corridor():
+    global gold, health
+
     print("You enter a long, dark corridor.")
     print("You notice an old wooden cabinet.")
 
@@ -81,39 +81,58 @@ def corridor():
     else:
         print("You don't have a weapon yet!")
 
-creature_list = [
-    "Goblin", 
-    "Ghost", 
-    "Spider",
-    "Dragon",
-    "Elf",
-    "Snake"
-            ]
-creature = random.choice(creature_list)
+    creature_list = [
+        "Goblin",
+        "Ghost",
+        "Spider",
+        "Dragon",
+        "Elf",
+        "Snake"
+    ]
+    creature = random.choice(creature_list)
 
-corridor()
-
-print(f"You meet a {creature} in the corridor!")
-action = input("Do you want to fight or run? (fight/run): ").lower()
-if action == "fight":
-    if "Rusty Dagger" in inventory:
-        print(f"You fight the {creature} with your Rusty Dagger and win!")
-        gold += 50
-        print("You found 50 gold on the creature!")
+    print(f"You meet a {creature} in the corridor!")
+    action = input("Do you want to fight or run? (fight/run): ").lower()
+    if action == "fight":
+        if "Rusty Dagger" in inventory:
+            print(f"You fight the {creature} with your Rusty Dagger and win!")
+            gold += 50
+            print("You found 50 gold on the creature!")
+        else:
+            print(f"You try to fight the {creature} but you have no weapon!")
+            health -= 20
+            print("You got hurt and lost 20 health points.")
     else:
-        print(f"You try to fight the {creature} but you have no weapon!")
-        health -= 20
-        print("You got hurt and lost 20 health points.")
-else:
-    print(f"You run away from the {creature} and escape safely.")
+        print(f"You run away from the {creature} and escape safely.")
 
 def library():
-    print("You have found a clue to the password! This will help you escape the castle.")
+    print("\nYou enter a library filled with old books, scrolls, and dusty shelves.")
+    print("\nYou have found a clue to the password! This will help you escape the castle.")
     print("\nYour clue is: The password is the name of a flying creature.")
     guess = input("What is your guess for the password? ")
     if guess.lower() == "dragon":
         print("Correct! You have guessed the password and can now move on!")
-    else:
-        print("Incorrect! You can try again.")
-    while guess.lower() != "dragon":
+    elif guess.lower() != "dragon":
+        print("Close! But not quite. Try again.")
         library()
+    else: 
+        print("You have guessed the password and can now move on!")
+
+def castle_gate():
+    print("\nYou arrive at the castle gate.")
+    print("\nYou see a guard standing in front of the gate.")
+    if "Iron Key" in inventory:
+        print("\nYou use the Iron Key to unlock the gate and escape the castle!")
+        print("\nCongratulations! You have successfully escaped the castle!")
+    else:
+        print("\nThe guard stops you and says you need a key to escape.")
+        print("\nYou must go back and find the key to escape.")
+
+def play_game():
+    introduction()
+    dungeon()
+    corridor()
+    library()
+    castle_gate()
+
+play_game()
