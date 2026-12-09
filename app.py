@@ -1,4 +1,13 @@
+import os
 import streamlit as st
+from dotenv import load_dotenv
+from google import genai
+
+if load_dotenv is not None:
+    load_dotenv()
+
+api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key) if api_key is not None else None
 
 st.set_page_config(page_title="Escape The Castle", page_icon= "", layout="centered")
 st.title("Escape The Castle")
@@ -38,6 +47,47 @@ def restart_game():
 def get_current_room():
     return st.session_state.rooms[st.session_state.room_number]
 
+# Generate Story
+def generate_story(room, action, outcome, fallback):
+    """Ask Gemini to narrate an event, as in the final app."""
+    if client is None:
+        return fallback
+
+    inventory_text = ", ".join(st.session_state.inventory)
+
+    prompt =f"""
+You are a storyteller for a dark fantasy adventure game called Escape The Castle.
+
+Player: {st.session_state.player_name}
+Room: {room}
+Health: {st.session_state.health} / {st.session_state.max_health}
+Inventory: {inventory_text}
+
+Action: {action}
+Outcome: {outcome}
+
+Describe what happens in 30-50 words.
+
+Use second person.
+Use atmospheric dark fantasy language.
+Do not change the outcome.
+Do not change health or inventory.
+Do not introduce new choices.
+
+"""
+    try:
+        interaction = client.interactions.create(
+            model="gemini-3.5-flash-lite",
+            input=prompt,
+            generation_config={"thinking_level": "minimal"}
+        )
+        if interaction.output_text:
+            return interaction.output_text
+        return fallback
+    except Exception as error:
+        st.error(f"Gemini error: {error}")
+        return fallback
+
 # Reusable Display Functions
 def show_room(title, description):
     st.header(title)
@@ -52,14 +102,14 @@ def show_player_profile():
         st.write(f"Inventory: {', '.join(st.session_state.inventory)}")
     st.caption(
         f"Room {st.session_state.room_number + 1}"
-        f"of {len(st.session_state.rooms)}"
+        f" of {len(st.session_state.rooms)}"
     )
     st.divider()
 
 # Function - Set Result
-def set_result(result_type, message, value):
+def set_result(result_type, message, value=""):
     st.session_state.result_type = result_type
-    st.session_state.message = message
+    st.session_state.result_message = message
     st.session_state.result_value = value
     st.session_state.action_complete = True
     st.rerun()
@@ -150,3 +200,58 @@ else:
         else:
             show_result()
             show_continue_button()
+
+# Library scene
+    elif room == "library":
+        show_room("📚 The Library", "You step into a dusty, old library with cobwebs hanging everywhere. \n You see a book that doesn't look like any of the others.")
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+            with left:
+                if st.button("📖 Take down the book"):
+                    add_item("Dusty Book")
+                    set_result("item", "You find a big, dusty book!", "Dusty Book")
+            with right:
+                if st.button("Ignore the book"):
+                    set_result("story", "You decide to ignore the book and move on!")
+        else:
+            show_result()
+            show_continue_button()
+
+# Crypt scene
+    elif room == "crypt":
+        show_room("🦴 The Crypt", "You discover the creepy crypt. \n You see skulls and bones everywhere. \n One skull is particularly heavy.")
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+            with left:
+                if st.button("💀 Lift the heavy skull"):
+                    add_item("Magic Potion")
+                    set_result("item", "Inside the skull you find a potion bottle.", "Magic Potion")
+            with right:
+                if st.button("🏃‍♂️ Run out of the crypt!"):
+                        set_result("story", "You feel scared and run as fast as possible - ignoring the skull!")
+        else:
+            show_result()
+            show_continue_button()
+
+# Guard Room scene
+    elif room == "guard_room":
+            show_room("👮 The Guard Room", "A ghostly knight blocks the doorway. \n No prisoner leaves this castle.")
+            if not st.session_state.action_complete:
+                left, right = st.columns(2)
+                with left:
+                    if st.button("💀 Fight the knight!"):
+                        outcome = "The player defeats the knight and can continue."
+                        story = generate_story("The Guard Room", "fight the ghostly knight", outcome, "You dodge the knight's sword. The armour crashes to the floor")
+                        set_result("success", story)
+                        st.rerun()
+                        # add_item("Magic Potion")
+                        # set_result("item", "Inside the skull you find a potion bottle.")
+                with right:
+                    if st.button("🏃‍♂️ Run past!"):
+                        outcome = "The player escapes past the knight without injury."
+                        story = generate_story("The Guard Room", "run past the ghostly knight", outcome, "You sprint past the knight and escape through the doorway!")
+                        set_result("success", story)
+                        st.rerun()
+            else:
+                show_result()
+                show_continue_button()
