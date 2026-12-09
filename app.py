@@ -161,29 +161,32 @@ else:
 
 # Cell scene: convert the terminal choices into buttons.
     if room == "cell":
-        show_room("The Cell", "You wake up in a dark castle cell. The iron door creaks open. You can leave.")
-        show_continue_button("Leave The Cell")
-
-        # if st.button("Investigate the Door"):
-        #     st.session_state.result = "The door is locked. You need a key"
-        # if st.button("Investigate the Window"):
-        #     st.session_state.result = "The window is too small to escape through."
-        # if st.button("Investigate the Bed"):
-        #     if "Iron Key" not in st.session_state.inventory:
-        #         st.session_state.inventory.append("Iron Key")
-        #         st.session_state.result = "You found an Iron Key!"
-        #         st.rerun()
-        #     else:
-        #         st.session_state.result = "There is nothing else under the bed."
-
-        # if st.session_state.result:
-        #     st.info(st.session_state.result)
-
-        # if "Iron Key" in st.session_state.inventory:
-        #     if st.button("Unlock the door and continue."):
-        #         st.session_state.scene = "corridor"
-        #         st.session_state.result = ""
-        #         st.rerun()
+        show_room("The Cell", "\nYou wake up in a dark and dingy cell.\nYou realise that you need to try to escape.")
+        if not st.session_state.action_complete:
+            left, middle, right = st.columns(3)
+            with left:
+                if st.button("🖼 Investigate the window."):
+                    outcome = "The window is too small to escape through."
+                    story = generate_story("The Cell", "look at the window and see if it is big enough to escape", outcome, "You must try something else.")
+                    set_result("success", story)
+                    st.rerun()
+            with middle:
+                if st.button("🛌 Investigate the bed."):
+                    outcome = "You have found an Iron Key."
+                    story = generate_story("The Cell", "look under the bed", outcome, "You have found an Iron Key.")
+                    add_item("Iron Key")
+                    set_result("item", "You found an Iron Key!", "Iron Key")
+                    st.rerun()
+            with right:
+                if st.button("🔐 Investigate the door."):
+                    outcome = "The door is locked. You need a key."
+                    story = generate_story("The Cell", "check the door but it is locked", outcome, "You must find a key.")
+                    set_result("success", story)
+                    st.rerun()
+        
+        else:
+            show_result()
+            show_continue_button()
 
 # Corridor scene - use the SAME inventory as in the Cell.
     elif room == "corridor":
