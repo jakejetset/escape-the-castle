@@ -30,7 +30,7 @@ def start_game(name):
         "library",
         "guard_room",
         "dungeon",
-        "castle gate"
+        "castle_gate"
     ]
     st.session_state.room_number = 0
     st.session_state.result_type = ""
@@ -255,3 +255,55 @@ else:
             else:
                 show_result()
                 show_continue_button()
+
+# ============================================================
+#  DUNGEON
+# ============================================================
+    #⛓️ The Dungeon A bottle of red liquid lies among abandoned belongings.
+ 
+    elif room == "dungeon":
+            show_room("The Dungeon", "\nYou arrive at the dark and smelly dungeon.\nThere are chains and torture implements everywhere.")
+            if not st.session_state.action_complete:
+                left, right = st.columns(2)
+                with left:
+                    if st.button("🔍 Investigate the implements."):
+                        outcome = "The player cuts themselves on the rusty implements."
+                        story = generate_story("The Dungeon", "look at the implements and pick them up to see what they are", outcome, "You cut yourself on one of the rusty tools and start bleeding.")
+                        st.session_state.health -= 2
+                        set_result("success", story)
+                        st.rerun()
+                with right:
+                    if st.button("🕯 Look around and then leave."):
+                        outcome = "The player has a look around, but doesn't touch anything, and then leaves."
+                        story = generate_story("The Dungeon", "look around but don't feel like touching anything", outcome, "You leave almost as quickly as you came in, ignoring all the tools and implements.")
+                        set_result("success", story)
+                        st.rerun()
+               
+            else:
+                show_result()
+                show_continue_button()
+ 
+   
+# ============================================================
+# CASTLE GATE
+# ============================================================
+    #🌙 The Castle Gate
+    #You reach the iron gate. Freedom is beyond it.
+ 
+    elif room == "castle_gate":
+            show_room("🏰 The Castle Gate", "\nThe Castle Gate is in sight - just ahead!")
+            if not st.session_state.action_complete:
+                    if st.button("Run towards the gate."):
+                        outcome = "The player dashes towards the castle gate and the smell of freedom."
+                        story = generate_story("The Castle Gate", "player runs towards the gate", outcome, "Well done! You have successfully Escaped The Castle!")
+                        set_result("success", story)
+               
+            else:
+                show_result()
+                st.header("🏆 YOU ESCAPED THE CASTLE!")
+                st.balloons()
+       
+            st.divider()
+            if st.button("🔄 Play Again"):
+                st.balloons()
+                restart_game()
